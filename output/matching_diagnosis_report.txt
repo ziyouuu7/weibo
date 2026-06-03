@@ -1,0 +1,66 @@
+龙虾机器人DID — 协变量匹配诊断报告
+============================================================
+
+处理组总数: 414
+控制候选池: 5283
+  自匹配: 60 对
+  加权NN匹配: 1062 对
+
+--- 匹配质量分布 ---
+  self: 60 对 (5.3%)
+  good: 351 对 (31.3%)
+  fair: 360 对 (32.1%)
+  poor: 351 对 (31.3%)
+
+--- 每个处理组的匹配情况 ---
+  最佳匹配为'self'的处理组: 60 个
+  最佳匹配为'good'的处理组: 161 个
+  最佳匹配为'fair'的处理组: 103 个
+  最佳匹配为'poor'的处理组: 90 个
+
+--- 协变量平衡 (SMD) ---
+  followers_count     : SMD=0.3457 *** 
+            treated=152.0, matched_control=380.5
+  friends_count       : SMD=0.3689 *** 
+            treated=303.0, matched_control=460.5
+  statuses_count      : SMD=0.6095 *** 
+            treated=553.0, matched_control=1795.5
+  gender              : SMD=0.0399
+            treated=0.8, matched_control=0.5
+  verified            : SMD=0.1281
+            treated=0.2, matched_control=0.5
+  mbrank              : SMD=0.0962
+            treated=0.5, matched_control=0.5
+
+--- 原始值对比 (中位数) ---
+  followers_count     : treated=     152, matched_control=     380
+  friends_count       : treated=     303, matched_control=     460
+  statuses_count      : treated=     553, matched_control=    1795
+
+--- 分组平衡 ---
+
+[self] 匹配对60个, 唯一control60个
+  followers_count     : treated=9.961, control=9.958
+  friends_count       : treated=6.924, control=6.921
+  statuses_count      : treated=8.985, control=8.983
+  gender              : treated=0.967, control=0.950
+  verified            : treated=0.583, control=0.583
+  mbrank              : treated=3.083, control=3.167
+
+[nn_weighted] 匹配对1062个, 唯一control552个
+  followers_count     : treated=4.809, control=6.439
+  friends_count       : treated=5.075, control=5.822
+  statuses_count      : treated=5.194, control=7.090
+  gender              : treated=0.760, control=0.757
+  verified            : treated=0.127, control=0.210
+  mbrank              : treated=2.393, control=2.737
+
+--- 关键警告 ---
+1. 控制池(2025-05爬取)整体偏大号/高活跃度
+2. 处理组中位粉丝104, 控制池中位21088
+3. 354个非重叠处理组中, followers<=200的占214个
+4. 即使匹配后, statuses_count SMD仍偏高, 说明控制池同粉丝量级下活跃度远高于处理组
+5. 建议: 
+   a) 补充爬取低粉丝/低活跃度微博账号加入控制池
+   b) 或在DID回归中将匹配距离作为控制变量
+   c) 后续加入进阶协变量后重新评估平衡性

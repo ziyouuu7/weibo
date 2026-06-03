@@ -11,8 +11,19 @@ class IPProxyMiddleware(object):
         """
         获取一个代理IP
         """
-        # You need to rewrite this function if you want to add proxy pool
-        # the function should return an ip in the format of "ip:port" like "12.34.1.4:9090"
+        # 在这里配置你的代理IP，格式: "ip:port"
+        # 示例：return "123.123.123.123:8080"
+        # 如果有多个代理，可以随机返回其中一个
+        proxy_list = [
+            # 暂时不使用代理，先测试Cookie是否有效
+            # 格式必须是 "ip:port"，例如：
+            # "114.231.91.78:8080",
+            # "456.456.456.456:8080",
+        ]
+        
+        if proxy_list:
+            import random
+            return random.choice(proxy_list)
         return None
 
     def process_request(self, request, spider):

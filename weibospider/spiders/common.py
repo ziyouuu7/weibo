@@ -87,25 +87,31 @@ def parse_tweet_info(data):
     """
     解析推文数据
     """
+    # 检查必要字段是否存在
+    if not all(k in data for k in ['mid', 'mblogid', 'created_at', 'user']):
+        return None
+        
     tweet = {
-        "_id": str(data['mid']),
-        "mblogid": data['mblogid'],
-        "created_at": parse_time(data['created_at']),
+        "_id": str(data.get('mid', '')),
+        "mblogid": data.get('mblogid', ''),
+        "created_at": parse_time(data.get('created_at', '')),
         "geo": data.get('geo', None),
         "ip_location": data.get('region_name', None),
-        "reposts_count": data['reposts_count'],
-        "comments_count": data['comments_count'],
-        "attitudes_count": data['attitudes_count'],
-        "source": data['source'],
-        "content": data['text_raw'].replace('\u200b', ''),
+        "reposts_count": data.get('reposts_count', 0),
+        "comments_count": data.get('comments_count', 0),
+        "attitudes_count": data.get('attitudes_count', 0),
+        "source": data.get('source', ''),
+        "content": data.get('text_raw', '').replace('\u200b', ''),
         "pic_urls": ["https://wx1.sinaimg.cn/orj960/" + pic_id for pic_id in data.get('pic_ids', [])],
-        "pic_num": data['pic_num'],
+        "pic_num": data.get('pic_num', 0),
         'isLongText': False,
         'is_retweet': False,
-        "user": parse_user_info(data['user']),
+        "user": parse_user_info(data.get('user', {})),
     }
     if '</a>' in tweet['source']:
-        tweet['source'] = re.search(r'>(.*?)</a>', tweet['source']).group(1)
+        match = re.search(r'>(.*?)</a>', tweet['source'])
+        if match:
+            tweet['source'] = match.group(1)
     if 'page_info' in data and data['page_info'].get('object_type', '') == 'video':
         media_info = None
         if 'media_info' in data['page_info']:
@@ -113,15 +119,15 @@ def parse_tweet_info(data):
         elif 'cards' in data['page_info'] and 'media_info' in data['page_info']['cards'][0]:
             media_info = data['page_info']['cards'][0]['media_info']
         if media_info:
-            tweet['video'] = media_info['stream_url']
+            tweet['video'] = media_info.get('stream_url')
             # 视频播放量
             tweet['video_online_numbers'] = media_info.get('online_users_number', None)
     tweet['url'] = f"https://weibo.com/{tweet['user']['_id']}/{tweet['mblogid']}"
-    if 'continue_tag' in data and data['isLongText']:
+    if 'continue_tag' in data and data.get('isLongText'):
         tweet['isLongText'] = True
     if 'retweeted_status' in data:
         tweet['is_retweet'] = True
-        tweet['retweet_id'] = data['retweeted_status']['mid']
+        tweet['retweet_id'] = data['retweeted_status'].get('mid')
     if 'reads_count' in data:
         tweet['reads_count'] = data['reads_count']
     return tweet
@@ -131,7 +137,17 @@ def parse_long_tweet(response):
     """
     解析长推文
     """
-    data = json.loads(response.text)['data']
-    item = response.meta['item']
-    item['content'] = data['longTextContent']
-    yield item
+    try:
+        data = json.loads(response.text)
+        if not data or 'data' not in data:
+            response.meta['item']['isLongText'] = False
+            yield response.meta['item']
+            return
+            
+        item = response.meta['item']
+        item['content'] = data['data'].get('longTextContent', item['content'])
+        yield item
+    except (json.JSONDecodeError, KeyError):
+        item = response.meta['item']
+        item['isLongText'] = False
+        yield item

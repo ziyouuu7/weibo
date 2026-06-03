@@ -17,6 +17,7 @@ from spiders.follower import FollowerSpider
 from spiders.user import UserSpider
 from spiders.fan import FanSpider
 from spiders.repost import RepostSpider
+from spiders.super_topic import SuperTopicDirectSpider
 
 if __name__ == '__main__':
     mode = sys.argv[1]
@@ -26,12 +27,13 @@ if __name__ == '__main__':
     mode_to_spider = {
         'comment': CommentSpider,
         'fan': FanSpider,
-        'follow': FollowerSpider,
+        'follower': FollowerSpider,
         'user': UserSpider,
         'repost': RepostSpider,
         'tweet_by_tweet_id': TweetSpiderByTweetID,
         'tweet_by_user_id': TweetSpiderByUserID,
         'tweet_by_keyword': TweetSpiderByKeyword,
+        'super_topic': SuperTopicDirectSpider,
     }
     process.crawl(mode_to_spider[mode])
     # the script will block here until the crawling is finished

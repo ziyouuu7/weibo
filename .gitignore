@@ -1,0 +1,17 @@
+# 敏感信息
+weibospider/cookie.txt
+
+# Python 虚拟环境 / 缓存
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE
+.idea/
+
+# Claude Code
+.claude/
+
+# 备份文件
+*.bak
